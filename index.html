@@ -321,8 +321,8 @@ function frame(){
 var busy=false,timers=[];
 var stage=$('stage'),nameEl=$('name'),subEl=$('sub'),lblEl=$('lbl'),goEl=$('go'),countEl=$('count');
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
-var SUSP=['Chegou a hora…','Quem será o(a) sortudo(a)?','O touro está escolhendo…','Segura o coração…'];
-var WINS=['O touro escolheu! Parabéns! 🎉','Hoje a sorte falou o seu nome!','Carlos Gomes tem sorte, e hoje ela tem endereço.','Merecido! Pode comemorar.','A urna falou, e falou bonito.','Brilhou! A sorte sorriu pra você.'];
+var SUSP=['Chegou a hora…','Quem será o(a) sortudo(a)?','A brasa está esquentando…','Segura o coração…'];
+var WINS=['No ponto certo! Parabéns! 🥩🎉','Hoje a sorte veio na brasa e falou o seu nome!','Carlos Gomes tem sorte, e hoje ela tem endereço.','¡Qué suerte! Parabéns!','Merecido! Pode comemorar.','Saiu na medida certa: foi você!'];
 function pick(a,not){var x;do{x=a[rnd(a.length)]}while(a.length>1&&x===not);return x}
 function setSub(t,cls,note){subEl.textContent=t;subEl.className='sub'+(cls?' '+cls:'');$('note').textContent=note||''}
 function setGlow(g){stage.style.setProperty('--g',g)}
@@ -376,7 +376,7 @@ function spin(w,pl){
   function roll(){
     // rufar de tambor: batidas cada vez mais rápidas e fortes, nome tremendo
     nameEl.className='name roll';nameEl.textContent='• • •';
-    setSub('Silêncio… o touro vai decidir!','tense');
+    setSub('Silêncio… a parrilla vai decidir!','tense');
     var dur=2300,t0=Date.now();
     (function hit(){
       var p=(Date.now()-t0)/dur;
