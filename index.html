@@ -40,6 +40,10 @@ h2 small{color:var(--mute);font-weight:400;letter-spacing:0;text-transform:none;
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(1px,2px)}}
 @keyframes pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
 .sub{min-height:1.4em;color:var(--mute)}
+.sub.tense{color:#fff;font-style:italic;font-size:1.1rem}
+.sub.win{color:#fff;font-weight:700;font-size:1.25rem;text-wrap:balance;animation:pop .7s .15s cubic-bezier(.2,1.5,.4,1) both}
+.note{min-height:1.2em;font-size:.8rem;color:var(--mute)}
+.stage:fullscreen .sub.win,.stage:fullscreen .sub.tense{font-size:clamp(1.3rem,3.2vw,2.4rem)}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
 button{font:inherit;cursor:pointer;border-radius:4px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);padding:9px 14px}
 button:hover:not(:disabled){border-color:var(--accent)}
@@ -113,6 +117,7 @@ details[open] summary{margin-bottom:10px}
    <div class="count" id="count" aria-hidden="true">3</div>
    <div class="name" id="name" aria-live="polite">Pronto?</div>
    <div class="sub" id="sub"></div>
+   <div class="note" id="note"></div>
    <button class="main" id="go">Sortear</button>
    <div class="row">
     <button id="snd" aria-pressed="true">🔊 Som ligado</button>
@@ -316,6 +321,10 @@ function frame(){
 var busy=false,timers=[];
 var stage=$('stage'),nameEl=$('name'),subEl=$('sub'),lblEl=$('lbl'),goEl=$('go'),countEl=$('count');
 function later(fn,ms){timers.push(setTimeout(fn,ms))}
+var SUSP=['Chegou a hora…','Quem será o(a) sortudo(a)?','O touro está escolhendo…','Segura o coração…'];
+var WINS=['O touro escolheu! Parabéns! 🎉','Hoje a sorte falou o seu nome!','Carlos Gomes tem sorte, e hoje ela tem endereço.','Merecido! Pode comemorar.','A urna falou, e falou bonito.','Brilhou! A sorte sorriu pra você.'];
+function pick(a,not){var x;do{x=a[rnd(a.length)]}while(a.length>1&&x===not);return x}
+function setSub(t,cls,note){subEl.textContent=t;subEl.className='sub'+(cls?' '+cls:'');$('note').textContent=note||''}
 function setGlow(g){stage.style.setProperty('--g',g)}
 function setBusy(b){
   busy=b;document.body.classList.toggle('dim',b&&!reduce);
@@ -330,7 +339,7 @@ function sortear(){
     var pl=pool();
     if(!pl.length){setBusy(false);subEl.textContent='Não há ninguém na urna.';return}
     var w=pl[rnd(pl.length)];
-    subEl.textContent='';lblEl.textContent='Sorteando…';
+    setSub('');lblEl.textContent='Sorteando…';
     nameEl.className='name spin';
     if(prefs.cd&&!reduce)countdown(3,function(){spin(w,pl)});
     else spin(w,pl);
@@ -358,6 +367,7 @@ function spin(w,pl){
     do{shown=pl[rnd(pl.length)]}while(pl.length>1&&shown.name===nameEl.textContent);
     nameEl.textContent=shown.name;
     setGlow(0.2+p*0.5);
+    if(i===2||i===13||i===24)setSub(pick(SUSP,subEl.textContent),'tense');
     tick(p);
     i++;
     if(i<N){later(step,55+Math.pow(p,3)*560)}
@@ -366,6 +376,7 @@ function spin(w,pl){
   function roll(){
     // rufar de tambor: batidas cada vez mais rápidas e fortes, nome tremendo
     nameEl.className='name roll';nameEl.textContent='• • •';
+    setSub('Silêncio… o touro vai decidir!','tense');
     var dur=2300,t0=Date.now();
     (function hit(){
       var p=(Date.now()-t0)/dur;
@@ -386,7 +397,7 @@ function reveal(w){
   save();
   nameEl.className='name win';nameEl.textContent=w.name;
   lblEl.textContent='Ganhador(a) nº '+st.won.length;
-  subEl.textContent='Fica fora dos próximos sorteios.';
+  setSub(pick(WINS),'win','Fica fora dos próximos sorteios.');
   setGlow(reduce?0:0.35);
   fanfare();confetti();
   setBusy(false);
@@ -464,10 +475,10 @@ $('all').onclick=function(){st.people.forEach(function(p){p.on=true});save();ren
 $('none').onclick=function(){st.people.forEach(function(p){p.on=false});save();render()};
 $('undo').onclick=function(){
   if(!st.won.length)return;var w=st.won.pop();save();render();
-  nameEl.className='name';nameEl.textContent='Pronto?';lblEl.textContent='Próximo sorteio';subEl.textContent='Desfeito: '+w.name+' voltou para a urna.';setGlow(0);
+  nameEl.className='name';nameEl.textContent='Pronto?';lblEl.textContent='Próximo sorteio';setSub('Desfeito: '+w.name+' voltou para a urna.');setGlow(0);
 };
 $('reset').onclick=function(){arm($('reset'),'Confirmar: liberar todos?',3000,function(){
-  st.won=[];save();render();nameEl.className='name';nameEl.textContent='Pronto?';lblEl.textContent='Próximo sorteio';subEl.textContent='Todos foram liberados para um novo sorteio.';setGlow(0)})};
+  st.won=[];save();render();nameEl.className='name';nameEl.textContent='Pronto?';lblEl.textContent='Próximo sorteio';setSub('Todos foram liberados para um novo sorteio.');setGlow(0)})};
 function sndUi(){var b=$('snd');b.textContent=prefs.sound?'🔊 Som ligado':'🔇 Som desligado';b.setAttribute('aria-pressed',prefs.sound)}
 $('snd').onclick=function(){prefs.sound=!prefs.sound;savePrefs();sndUi();if(prefs.sound){audio();beep(784,false)}};
 $('cd').checked=prefs.cd;$('cd').onchange=function(){prefs.cd=$('cd').checked;savePrefs()};
