@@ -46,7 +46,7 @@ label.chk{display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:va
 input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px}
 input[type=text],textarea{font:inherit;background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:4px;padding:9px 11px;width:100%}
 textarea{resize:vertical;min-height:90px}
-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.stage>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
 ol.win-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:380px;overflow:auto}
 ol.win-list li{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:4px;padding:8px 10px}
 .num{background:var(--accent);color:#fff;font-weight:700;border-radius:3px;min-width:28px;text-align:center;padding:2px 6px}
@@ -70,7 +70,8 @@ details[open] summary{margin-bottom:10px}
 .hint{display:none;font-size:.8rem;color:var(--mute)}
 /* tela cheia / apresentação */
 .stage:fullscreen{background:var(--bg);align-content:center;border-top:0;padding:4vh 4vw}
-.stage:fullscreen .name{font-size:clamp(2.5rem,8vw,7rem)}
+.stage:fullscreen .name{font-size:clamp(2.2rem,min(8vw,13vh),7rem);min-height:1.3em}
+.stage:fullscreen{gap:3vh}
 .stage:fullscreen .sub{font-size:1.4rem}
 .stage:fullscreen .hint{display:block}
 @media(prefers-reduced-motion:reduce){
