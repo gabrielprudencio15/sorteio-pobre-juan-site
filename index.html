@@ -409,7 +409,8 @@ function render(){
   counters();
   $('bk').value=JSON.stringify(st);
   if(!busy)goEl.disabled=pool().length===0;
-  if(!busy&&!pool().length&&!st.won.length&&!st.people.length){subEl.textContent='Inclua participantes abaixo.'}
+  if(!busy&&!st.people.length)subEl.textContent='Inclua participantes abaixo.';
+  else if(subEl.textContent==='Inclua participantes abaixo.')subEl.textContent='';
 }
 function counters(){
   var n=pool().length;
