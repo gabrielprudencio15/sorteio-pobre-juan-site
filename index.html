@@ -60,6 +60,7 @@ textarea{resize:vertical;min-height:90px}
 ol.win-list{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:380px;overflow:auto}
 ol.win-list li{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:4px;padding:8px 10px}
 .num{background:var(--accent);color:#fff;font-weight:700;border-radius:3px;min-width:28px;text-align:center;padding:2px 6px}
+ol.win-list li.mes{background:none;padding:8px 2px 0;color:var(--accent);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 .win-list .info{flex:1;min-width:0}
 .win-list .info b{display:block;word-break:break-word}
 .win-list .info span{font-size:.78rem;color:var(--mute)}
@@ -162,6 +163,7 @@ details[open] summary{margin-bottom:10px}
    <textarea id="bk" aria-label="Cópia de segurança em JSON" style="min-height:120px"></textarea>
    <div class="row" style="justify-content:flex-start;margin-top:8px">
     <button id="bkc">Copiar</button>
+    <button id="bkd">Baixar arquivo</button>
     <button id="bkr">Restaurar</button>
    </div>
    <div class="msg" id="bkm" role="status"></div>
@@ -415,8 +417,11 @@ function fmt(ts){try{return new Date(ts).toLocaleString('pt-BR')}catch(e){return
 function render(){
   var wl=$('wl');wl.textContent='';
   if(!st.won.length)wl.appendChild(el('li','empty','Nenhum ganhador ainda.'));
+  var lastM='';
   for(var i=st.won.length-1;i>=0;i--){(function(i){
     var w=st.won[i],li=el('li');
+    var mk='';try{mk=new Date(w.at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}catch(e){}
+    if(mk!==lastM){lastM=mk;wl.appendChild(el('li','mes',mk))}
     li.appendChild(el('span','num',String(i+1)));
     var inf=el('div','info');inf.appendChild(el('b',null,w.name));inf.appendChild(el('span',null,fmt(w.at)));
     li.appendChild(inf);
@@ -493,6 +498,16 @@ $('bkc').onclick=function(){
   function ok(){m.className='msg';m.textContent='Copiado.'}
   function fb(){t.select();try{document.execCommand('copy');ok()}catch(e){m.className='msg err';m.textContent='Selecione o texto e copie manualmente.'}}
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).then(ok,fb);else fb();
+};
+$('bkd').onclick=function(){
+  var m=$('bkm');
+  try{
+    var b=new Blob([JSON.stringify(st,null,1)],{type:'application/json'}),a=document.createElement('a'),d=new Date();
+    a.href=URL.createObjectURL(b);
+    a.download='sorteio-pobre-juan-backup-'+d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+    m.className='msg';m.textContent='Arquivo de backup baixado.';
+  }catch(e){m.className='msg err';m.textContent='Não foi possível baixar. Use Copiar.'}
 };
 $('bkr').onclick=function(){arm($('bkr'),'Confirmar: substituir dados atuais?',3000,function(){
   var m=$('bkm');
